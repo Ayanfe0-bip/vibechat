@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -22,7 +22,7 @@ export default function AuthPage() {
   const [notice, setNotice] = useState("");
   const [noticeType, setNoticeType] = useState<"success" | "error">("success");
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setNotice("");
@@ -42,7 +42,9 @@ export default function AuthPage() {
         if (error) throw error;
 
         setNoticeType("success");
-        setNotice("Your account has been created. Check your email and click the confirmation link to verify your address before signing in.");
+        setNotice(
+          "Your account registration has been submitted. Check your email and click the confirmation link to verify your address before signing in."
+        );
         setPassword("");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -101,7 +103,9 @@ export default function AuthPage() {
           YOUR WORLD IS WAITING
         </div>
 
-        <h1>{mode === "signup" ? "Come on in." : "Welcome back."}</h1>
+        <h1>
+          {mode === "signup" ? "Come on in." : "Welcome back."}
+        </h1>
 
         <p className="auth-lead">
           {mode === "signup"
@@ -111,8 +115,25 @@ export default function AuthPage() {
 
         <form className="auth-detail-form" onSubmit={submit}>
           <label htmlFor="auth-email">Email address</label>
-          <div className="auth-input-wrap">
-            <Mail size={17} />
+
+          <div
+            className="auth-input-wrap"
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center"
+            }}
+          >
+            <Mail
+              size={17}
+              style={{
+                position: "absolute",
+                left: "14px",
+                color: "#aaa6bd",
+                pointerEvents: "none"
+              }}
+            />
+
             <input
               id="auth-email"
               type="email"
@@ -121,14 +142,18 @@ export default function AuthPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
+              style={{ paddingLeft: "43px" }}
             />
           </div>
 
           <label htmlFor="auth-password">Password</label>
+
           <input
             id="auth-password"
             type="password"
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            autoComplete={
+              mode === "signup" ? "new-password" : "current-password"
+            }
             minLength={6}
             required
             value={password}
@@ -142,27 +167,80 @@ export default function AuthPage() {
               : mode === "signup"
                 ? "Create account"
                 : "Sign in"}
+
             {!loading && <ArrowRight size={16} />}
           </button>
         </form>
 
-        <p className="auth-mode-switch">
-          {mode === "signup"
-            ? "Already have an account?"
-            : "New to VibeChat?"}{" "}
+        <div
+          className="auth-mode-switch"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexWrap: "wrap",
+            gap: "6px",
+            marginTop: "23px",
+            padding: "14px 12px",
+            border: "1px solid rgba(164,119,255,.18)",
+            borderRadius: "12px",
+            background: "rgba(164,119,255,.07)",
+            textAlign: "center"
+          }}
+        >
+          <span
+            style={{
+              color: "#aaa6bd",
+              fontSize: "12px"
+            }}
+          >
+            {mode === "signup"
+              ? "Already on VibeChat?"
+              : "New to VibeChat?"}
+          </span>
+
           <button
             type="button"
-            onClick={() => changeMode(mode === "signup" ? "signin" : "signup")}
+            onClick={() =>
+              changeMode(mode === "signup" ? "signin" : "signup")
+            }
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "3px 2px",
+              border: "none",
+              background: "transparent",
+              color: "#c5a6ff",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer"
+            }}
           >
-            {mode === "signup" ? "Sign in" : "Create an account"}
+            {mode === "signup" ? "Sign in" : "Create account"}
+            <ArrowRight size={13} />
           </button>
-        </p>
+        </div>
 
         {notice && (
           <div
             className="auth-notice"
             role="status"
             data-type={noticeType}
+            style={{
+              borderColor:
+                noticeType === "success"
+                  ? "rgba(80,220,160,.3)"
+                  : "rgba(255,100,120,.3)",
+              background:
+                noticeType === "success"
+                  ? "rgba(80,220,160,.08)"
+                  : "rgba(255,100,120,.08)",
+              color:
+                noticeType === "success"
+                  ? "#9ce9c5"
+                  : "#ffabb5"
+            }}
           >
             {notice}
           </div>
@@ -186,5 +264,4 @@ export default function AuthPage() {
       </footer>
     </main>
   );
-            }
-              
+          }
