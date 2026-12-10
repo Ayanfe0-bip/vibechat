@@ -11,6 +11,7 @@ import {
   Phone,
   ShieldCheck
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 type Method =
   | "google"
@@ -60,22 +61,54 @@ export default function AuthPage() {
   const [notice, setNotice] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function choose(next: Method) {
+  async function choose(next: Method) {
     setMethod(next);
+    setNotice("");
 
-    setNotice(
-      next === "email" || next === "phone"
-        ? ""
-        : "This sign-in provider will become active after its credentials are connected in Supabase."
-    );
+    if (next !== "google") {
+      if (next === "email" || next === "phone") return;
+
+      setNotice(
+        "This sign-in provider will be activated after its credentials are connected in Supabase."
+      );
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const supabase = createClient();
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: {
+            access_type: "offline",
+            prompt: "select_account"
+          }
+        }
+      });
+
+      if (error) {
+        setNotice(error.message);
+        setLoading(false);
+      }
+    } catch {
+      setNotice(
+        "Unable to start Google sign-in. Please check your Supabase configuration."
+      );
+      setLoading(false);
+    }
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setNotice(
-      "Your account service is not connected yet. We are preparing secure sign-in before accepting registrations."
+      "Email and phone verification are being connected. Please try again shortly."
     );
   }
 
@@ -117,11 +150,14 @@ export default function AuthPage() {
           <button
             className="auth-option"
             onClick={() => choose("google")}
+            disabled={loading}
           >
             <span className="auth-logo google-logo">
               <GoogleMark />
             </span>
-            <span>Continue with Google</span>
+            <span>
+              {loading ? "Connecting to Google..." : "Continue with Google"}
+            </span>
             <ArrowRight size={16} />
           </button>
 
@@ -265,4 +301,4 @@ export default function AuthPage() {
       </footer>
     </main>
   );
-}
+              }
