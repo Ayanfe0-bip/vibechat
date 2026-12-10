@@ -205,7 +205,7 @@ export default function PrivacyPage() {
         <PolicySection title="5. Google sign-in and third-party services">
           <p>
             If you choose Google sign-in, Google handles its own
-            authentication process under Google's privacy terms.
+            authentication process under Google&apos;s privacy terms.
             VibeChat receives the account information permitted by
             the sign-in permissions you approve.
           </p>
