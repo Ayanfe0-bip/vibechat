@@ -94,12 +94,12 @@ export default function Home() {
           <a href="#about" onClick={closeMenu}>About</a>
           <a href="#safety" onClick={closeMenu}>Safety</a>
           <a href="#faq" onClick={closeMenu}>FAQ</a>
-          <a className="mobile-nav-cta" href="#early-access" onClick={closeMenu}>
+          <a className="mobile-nav-cta" href="/auth" onClick={closeMenu}>
             Get early access <ArrowRight size={16} />
           </a>
         </nav>
 
-        <a className="header-cta" href="#early-access">
+        <a className="header-cta" href="/auth">
           Get early access <ArrowRight size={16} />
         </a>
 
@@ -131,7 +131,7 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a className="button-primary" href="#early-access">
+            <a className="button-primary" href=href="/auth">
               Be the first to join <ArrowRight size={18} />
             </a>
 
