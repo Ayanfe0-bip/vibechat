@@ -1,0 +1,22 @@
+
+{
+  "id": "/",
+  "name": "VibeChat",
+  "short_name": "VibeChat",
+  "description": "Your World. Your Vibe. Your People.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090816",
+  "theme_color": "#090816",
+  "categories": ["social", "communication", "entertainment"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
