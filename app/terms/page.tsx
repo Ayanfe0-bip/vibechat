@@ -57,7 +57,7 @@ const sections = [
           <li>Commit fraud, impersonation or identity theft.</li>
           <li>Distribute spam, malware or deceptive links.</li>
           <li>Attempt to hack, disrupt or abuse the platform.</li>
-          <li>Violate another person's privacy or intellectual property.</li>
+          <li>Violate another person&apos;s privacy or intellectual property.</li>
           <li>Manipulate platform scores or engagement through artificial activity.</li>
         </ul>
       </>
@@ -78,7 +78,7 @@ const sections = [
         </p>
         <p>
           You must have the rights and permissions needed to upload or share
-          content. Do not share another person's private images, recordings
+          content. Do not share another person&apos;s private images, recordings
           or information without appropriate permission.
         </p>
       </>
@@ -109,7 +109,7 @@ const sections = [
     title: "8. Intellectual property",
     content: (
       <p>
-        VibeChat's name, branding, logos, software, designs and other platform
+        VibeChat&apos;s name, branding, logos, software, designs and other platform
         materials belong to Ayanfe Innovation Labs Limited or its licensors,
         unless otherwise stated. You may not copy, distribute or commercially
         exploit these materials without permission.
