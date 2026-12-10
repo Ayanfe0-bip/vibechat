@@ -433,11 +433,14 @@ export default function Home() {
 
           <p>Your World. Your Vibe. Your People.</p>
 
+          
           <div className="footer-links">
             <a href="#features">Features</a>
             <a href="#about">About</a>
             <a href="#safety">Safety</a>
             <a href="#faq">FAQ</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
           </div>
         </div>
 
