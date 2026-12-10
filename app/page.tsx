@@ -131,7 +131,7 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a className="button-primary" href=href="/auth">
+            <a className="button-primary" href="/auth">
               Be the first to join <ArrowRight size={18} />
             </a>
 
