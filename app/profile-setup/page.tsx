@@ -335,13 +335,21 @@ export default function ProfileSetupPage() {
       setNotice("Your profile has been saved. Welcome to VibeChat!");
 
       router.replace("/camera");
-    } catch (error) {
-      setNoticeType("error");
-      setNotice(
+        } catch (error) {
+      console.error("VibeChat profile save error:", error);
+
+      const errorMessage =
         error instanceof Error
           ? error.message
-          : "We could not save your profile. Please try again."
-      );
+          : typeof error === "object" &&
+              error !== null &&
+              "message" in error &&
+              typeof error.message === "string"
+            ? error.message
+            : "Unknown error. Please try again.";
+
+      setNoticeType("error");
+      setNotice(`Profile save failed: ${errorMessage}`);
     } finally {
       setLoading(false);
     }
