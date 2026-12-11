@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Search, Bell, UserRound, UserPlus, MoreHorizontal,
@@ -466,7 +467,7 @@ export default function ChatPage() {
         {filters.map(filter => (
           <button
             key={filter}
-            className={`filter-button ${activeFilter === filter ? "active" : ""}`}
+            className={\`filter-button \${activeFilter === filter ? "active" : ""}\`}
             onClick={() => setActiveFilter(filter)}
           >
             {filter}
@@ -546,5 +547,4 @@ export default function ChatPage() {
       </nav>
     </main>
   );
-      }
-      
+}
