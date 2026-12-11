@@ -748,5 +748,133 @@ export default function ProfileSetupPage() {
         }
 
         .brand-chat { color: #c5adff; font-weight: 500; }
-        .vibe-profile-brand i { color: #9a70ff; font-style: normal; }
+          .vibe-profile-brand i { color: #9a70ff; font-style: normal; }
+
+        .vibe-profile-brand-icon {
+          width: 39px;
+          height: 39px;
+          display: grid;
+          place-items: center;
+          border-radius: 13px;
+          background: linear-gradient(140deg,#9659ff,#367be9);
+          box-shadow: 0 5px 22px rgba(126,76,255,.3);
+        }
+
+        .vibe-profile-progress {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+
+        .progress-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #454057;
+        }
+
+        .progress-dot.active {
+          background: #b38cff;
+          box-shadow: 0 0 12px #9b6cff;
+        }
+
+        .progress-line { width: 17px; height: 1px; background: #49445c; }
+
+        .progress-label {
+          margin-left: 8px;
+          color: #9993ad;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+        }
+
+        .vibe-profile-main {
+          width: 100%;
+          max-width: 520px;
+          margin: 35px auto 25px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .vibe-profile-card {
+          position: relative;
+          width: 100%;
+          overflow: hidden;
+          border: 1px solid rgba(255,255,255,.12);
+          border-radius: 28px;
+          background: linear-gradient(145deg,rgba(26,22,49,.97),rgba(15,13,31,.97));
+          box-shadow: 0 30px 100px rgba(0,0,0,.48), 0 0 60px rgba(119,69,255,.07);
+          backdrop-filter: blur(22px);
+        }
+
+        .vibe-profile-card-glow {
+          position: absolute;
+          top: -180px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 360px;
+          height: 250px;
+          border-radius: 50%;
+          background: #8747ff;
+          filter: blur(100px);
+          opacity: .13;
+          pointer-events: none;
+        }
+
+        .vibe-profile-content {
+          position: relative;
+          padding: 30px clamp(20px,5vw,39px) 25px;
+        }
+
+        .avatar-upload-area {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-bottom: 20px;
+        }
+
+        .vibe-profile-avatar {
+          position: relative;
+          display: block;
+          width: 86px;
+          height: 86px;
+          cursor: pointer;
+          margin-bottom: 10px;
+        }
+
+        .avatar-ring {
+          width: 86px;
+          height: 86px;
+          display: grid;
+          place-items: center;
+          border-radius: 27px;
+          border: 1px solid rgba(194,157,255,.45);
+          background: linear-gradient(145deg,rgba(153,92,255,.25),rgba(55,115,244,.17));
+          color: #d8c7ff;
+          box-shadow: 0 0 35px rgba(144,83,255,.15), inset 0 0 25px rgba(160,117,255,.1);
+          background-size: cover;
+          background-position: center;
+          overflow: hidden;
+        }
+
+        .avatar-ring.has-photo {
+          border: 2px solid #a77cff;
+          box-shadow: 0 0 25px rgba(144,83,255,.3);
+        }
+
+        .avatar-camera {
+          position: absolute;
+          right: -5px;
+          bottom: -4px;
+          width: 29px;
+          height: 29px;
+          display: grid;
+          place-items: center;
+          border: 3px solid #17142e;
+          border-radius: 50%;
+          background: linear-gradient(140deg,#a477ff,#4b82f1);
+          color: white;
+        }
+        
    
