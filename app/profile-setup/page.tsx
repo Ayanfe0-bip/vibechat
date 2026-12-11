@@ -3,6 +3,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowRight,
   Camera,
@@ -67,7 +68,10 @@ export default function ProfileSetupPage() {
     async function checkAccount() {
       const supabase = createClient();
 
-      const { data: { user }, error } = await supabase.auth.getUser();
+      const {
+        data: { user },
+        error
+      } = await supabase.auth.getUser();
 
       if (error || !user) {
         router.replace("/auth");
@@ -175,12 +179,12 @@ export default function ProfileSetupPage() {
       <div className="profile-glow profile-glow-two" />
 
       <header className="profile-topbar">
-        <a href="/" className="profile-brand">
+        <Link href="/" className="profile-brand">
           <span className="profile-brand-icon">
             <Camera size={20} />
           </span>
           vibe<span>chat</span><i>.</i>
-        </a>
+        </Link>
 
         <span className="profile-step">PROFILE SETUP · 01</span>
       </header>
@@ -331,7 +335,7 @@ export default function ProfileSetupPage() {
         <div className="profile-privacy">
           <ShieldCheck size={17} />
           <span>
-            Your personal information is protected by VibeChat's privacy controls.
+            Your personal information is protected by VibeChat&apos;s privacy controls.
           </span>
         </div>
 
@@ -345,5 +349,4 @@ export default function ProfileSetupPage() {
       </footer>
     </main>
   );
-  }
-      
+      }
