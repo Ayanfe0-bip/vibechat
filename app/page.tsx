@@ -115,7 +115,23 @@ export default function Home() {
     if (!email.trim()) return;
     setSubmitted(true);
   }
-
+  if (!routeChecked) {
+    return (
+      <main
+        style={{
+          minHeight: "100vh",
+          background: "#080808",
+          color: "white",
+          display: "grid",
+          placeItems: "center",
+          fontSize: "22px",
+          fontWeight: 800
+        }}
+      >
+        VibeChat
+      </main>
+    );
+  }
   return (
     <main>
       <header className="site-header">
