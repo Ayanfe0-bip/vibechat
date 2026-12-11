@@ -467,7 +467,7 @@ export default function ChatPage() {
         {filters.map(filter => (
           <button
             key={filter}
-            className={\`filter-button \${activeFilter === filter ? "active" : ""}\`}
+            className={`filter-button ${activeFilter === filter ? "active" : ""}`}
             onClick={() => setActiveFilter(filter)}
           >
             {filter}
