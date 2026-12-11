@@ -3,18 +3,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
-  Camera,
-  RefreshCw,
-  Download,
-  X,
-  Zap,
-  Users,
-  MessageCircle,
-  Compass,
-  Image as ImageIcon,
-  Loader2,
-  AlertCircle
+  Camera, RefreshCw, Download, X, Zap, Users,
+  MessageCircle, MapPin, Image as ImageIcon,
+  Loader2, AlertCircle, Search, Bell, UserPlus,
+  Music2, SlidersHorizontal, ChevronDown,
+  Sparkles, Gamepad2, Play, Maximize2
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -30,6 +25,12 @@ export default function CameraPage() {
   const [cameraReady, setCameraReady] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState("");
   const [flashEnabled, setFlashEnabled] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  function showNotice(message: string) {
+    setNotice(message);
+    window.setTimeout(() => setNotice(""), 2400);
+  }
 
   useEffect(() => {
     let active = true;
@@ -37,11 +38,7 @@ export default function CameraPage() {
     async function checkUser() {
       try {
         const supabase = createClient();
-
-        const {
-          data: { user },
-          error
-        } = await supabase.auth.getUser();
+        const { data: { user }, error } = await supabase.auth.getUser();
 
         if (error || !user) {
           router.replace("/auth");
@@ -54,9 +51,7 @@ export default function CameraPage() {
           .eq("id", user.id)
           .maybeSingle();
 
-        if (profileError) {
-          throw new Error("We couldn't verify your profile.");
-        }
+        if (profileError) throw new Error("We couldn't verify your profile.");
 
         if (!profile?.profile_completed) {
           router.replace("/profile-setup");
@@ -76,10 +71,7 @@ export default function CameraPage() {
     }
 
     checkUser();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [router]);
 
   useEffect(() => {
@@ -90,11 +82,10 @@ export default function CameraPage() {
     async function openCamera() {
       setCameraReady(false);
       setCameraError("");
+      setFlashEnabled(false);
 
       if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError(
-          "Your browser does not support camera access. Open VibeChat in a supported browser using HTTPS."
-        );
+        setCameraError("Your browser does not support camera access. Open VibeChat using HTTPS.");
         return;
       }
 
@@ -109,7 +100,7 @@ export default function CameraPage() {
         });
 
         if (!active) {
-          stream.getTracks().forEach((track) => track.stop());
+          stream.getTracks().forEach(track => track.stop());
           return;
         }
 
@@ -123,9 +114,7 @@ export default function CameraPage() {
         if (active) setCameraReady(true);
       } catch {
         if (active) {
-          setCameraError(
-            "Camera access was blocked or unavailable. Allow camera permission in your browser settings and try again."
-          );
+          setCameraError("Camera access was blocked or unavailable. Allow camera permission and try again.");
         }
       }
     }
@@ -134,18 +123,15 @@ export default function CameraPage() {
 
     return () => {
       active = false;
-
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current.getTracks().forEach(track => track.stop());
         streamRef.current = null;
       }
     };
   }, [authorized, facingMode]);
 
   const switchCamera = useCallback(() => {
-    setFacingMode((current) =>
-      current === "user" ? "environment" : "user"
-    );
+    setFacingMode(current => current === "user" ? "environment" : "user");
   }, []);
 
   function capturePhoto() {
@@ -158,7 +144,6 @@ export default function CameraPage() {
     canvas.height = video.videoHeight;
 
     const context = canvas.getContext("2d");
-
     if (!context) return;
 
     if (facingMode === "user") {
@@ -167,9 +152,7 @@ export default function CameraPage() {
     }
 
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    const photo = canvas.toDataURL("image/jpeg", 0.92);
-    setCapturedPhoto(photo);
+    setCapturedPhoto(canvas.toDataURL("image/jpeg", 0.92));
   }
 
   function downloadPhoto() {
@@ -183,39 +166,36 @@ export default function CameraPage() {
     document.body.removeChild(link);
   }
 
-  function closePhoto() {
-    setCapturedPhoto("");
-  }
-
   function toggleFlash() {
     const track = streamRef.current?.getVideoTracks()[0];
 
-    if (!track) {
-      setFlashEnabled(false);
-      return;
-    }
+    if (!track) return;
 
     const capabilities = track.getCapabilities() as MediaTrackCapabilities & {
       torch?: boolean;
     };
 
     if (!capabilities.torch) {
-      setCameraError(
-        "Flash is not supported by this camera. Try switching cameras."
-      );
+      showNotice("Flash is not supported by this camera.");
       return;
     }
 
-    const nextValue = !flashEnabled;
+    const next = !flashEnabled;
 
-    track
-      .applyConstraints({
-        advanced: [{ torch: nextValue } as MediaTrackConstraintSet]
-      })
-      .then(() => setFlashEnabled(nextValue))
-      .catch(() => {
-        setCameraError("The flash could not be activated.");
-      });
+    track.applyConstraints({
+      advanced: [{ torch: next } as MediaTrackConstraintSet]
+    }).then(() => setFlashEnabled(next)).catch(() => {
+      showNotice("Flash could not be activated.");
+    });
+  }
+
+  if (!authorized && !cameraError) {
+    return (
+      <main className="loading-screen">
+        <span>v.</span>
+        <p>Preparing your VibeChat camera...</p>
+      </main>
+    );
   }
 
   return (
@@ -224,10 +204,22 @@ export default function CameraPage() {
         .vibe-camera {
           position: fixed;
           inset: 0;
-          overflow: hidden;
-          background: #080711;
-          color: white;
+          display: flex;
+          flex-direction: column;
+          background: #000;
+          color: #fff;
           font-family: Arial, Helvetica, sans-serif;
+          overflow: hidden;
+        }
+
+        .camera-stage {
+          position: relative;
+          flex: 1;
+          min-height: 0;
+          margin: 0;
+          overflow: hidden;
+          border-radius: 25px;
+          background: #050505;
         }
 
         .camera-video {
@@ -236,27 +228,12 @@ export default function CameraPage() {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          background: #080711;
+          background: #050505;
         }
 
-        .camera-video.front {
-          transform: scaleX(-1);
-        }
+        .camera-video.front { transform: scaleX(-1); }
 
-        .camera-shade {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          background: linear-gradient(
-            180deg,
-            rgba(0,0,0,.62) 0%,
-            transparent 25%,
-            transparent 65%,
-            rgba(0,0,0,.72) 100%
-          );
-        }
-
-        .camera-header {
+        .camera-top {
           position: absolute;
           top: 0;
           left: 0;
@@ -265,209 +242,264 @@ export default function CameraPage() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: max(18px, env(safe-area-inset-top)) 20px 18px;
+          padding: max(15px,env(safe-area-inset-top)) 13px 12px;
         }
 
-        .camera-logo {
-          font-size: 22px;
-          font-weight: 900;
-          letter-spacing: -1.3px;
-        }
-
-        .camera-logo span {
-          color: #bd8cff;
-        }
-
-        .camera-logo i {
-          color: #7b61ff;
-          font-style: normal;
-        }
-
-        .camera-header-actions {
+        .top-left,.top-right {
           display: flex;
-          gap: 10px;
+          align-items: center;
+          gap: 5px;
         }
 
-        .camera-icon-button {
+        .camera-icon {
           width: 43px;
-          height: 43px;
+          height: 45px;
+          border: 0;
+          border-radius: 50%;
           display: grid;
           place-items: center;
-          border: 1px solid rgba(255,255,255,.18);
-          border-radius: 50%;
+          background: transparent;
           color: white;
-          background: rgba(15,12,28,.48);
-          backdrop-filter: blur(15px);
-          cursor: pointer;
+        }
+
+        .profile-icon {
+          width: 49px;
+          height: 49px;
+          border-radius: 50%;
+          background: #171717;
+          color: #16d7a4;
+          position: relative;
+        }
+
+        .red-dot {
+          position: absolute;
+          width: 11px;
+          height: 11px;
+          border-radius: 50%;
+          background: #ff3159;
+          right: 0;
+          top: 0;
+          border: 2px solid #080808;
+        }
+
+        .badge-count {
+          position: absolute;
+          top: -1px;
+          right: -2px;
+          min-width: 19px;
+          height: 19px;
+          display: grid;
+          place-items: center;
+          padding: 0 4px;
+          border-radius: 20px;
+          background: #ff3159;
+          color: white;
+          font-size: 10px;
+          font-weight: 800;
+        }
+
+        .side-tools {
+          position: absolute;
+          z-index: 3;
+          top: 78px;
+          right: 14px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 17px;
+        }
+
+        .side-tool {
+          width: 42px;
+          height: 42px;
+          border: 0;
+          background: transparent;
+          color: white;
+          display: grid;
+          place-items: center;
+        }
+
+        .side-tool.active { color: #ffeb00; }
+
+        .camera-loading {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          display: grid;
+          place-items: center;
+          background: #050505;
+          color: white;
         }
 
         .camera-error {
           position: absolute;
-          z-index: 4;
+          z-index: 5;
+          left: 20px;
+          right: 20px;
           top: 50%;
-          left: 24px;
-          right: 24px;
           transform: translateY(-50%);
           padding: 24px;
           text-align: center;
-          border: 1px solid rgba(255,255,255,.13);
+          border: 1px solid #333;
           border-radius: 22px;
-          background: rgba(15,12,28,.92);
+          background: #151515;
         }
 
-        .camera-error h2 {
-          margin: 12px 0 8px;
-          font-size: 19px;
-        }
-
-        .camera-error p {
-          color: #c4bfd2;
-          font-size: 13px;
-          line-height: 1.6;
-        }
-
+        .camera-error h2 { font-size: 19px; margin: 12px 0 8px; }
+        .camera-error p { color: #bbb; font-size: 13px; line-height: 1.6; }
         .camera-error button {
+          padding: 12px 19px;
           margin-top: 12px;
-          padding: 12px 20px;
           border: 0;
           border-radius: 30px;
-          color: white;
-          background: linear-gradient(100deg,#8b5cf6,#5265ff);
+          background: white;
+          color: black;
           font-weight: 700;
         }
 
-        .camera-status {
-          position: absolute;
-          top: 92px;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 2;
-          display: flex;
-          align-items: center;
-          gap: 7px;
-          padding: 8px 13px;
-          border: 1px solid rgba(255,255,255,.14);
-          border-radius: 30px;
-          background: rgba(10,8,20,.48);
-          color: #eee9f7;
-          font-size: 11px;
-          white-space: nowrap;
-          backdrop-filter: blur(12px);
-        }
-
-        .camera-status-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #6ef0b1;
-          box-shadow: 0 0 10px #6ef0b1;
-        }
-
-        .camera-controls {
+        .capture-area {
           position: absolute;
           z-index: 3;
+          bottom: 12px;
           left: 0;
           right: 0;
-          bottom: 0;
-          padding: 20px 22px max(24px, env(safe-area-inset-bottom));
-          background: linear-gradient(transparent,rgba(5,4,12,.78));
-        }
-
-        .camera-tools {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 34px;
-          margin-bottom: 24px;
-        }
-
-        .camera-tool {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 7px;
-          color: white;
-          background: transparent;
-          border: 0;
-          font-size: 10px;
-          cursor: pointer;
+          gap: 15px;
+          padding: 0 13px;
         }
 
-        .camera-tool-icon {
-          width: 43px;
-          height: 43px;
-          display: grid;
-          place-items: center;
-          border: 1px solid rgba(255,255,255,.2);
-          border-radius: 50%;
-          background: rgba(255,255,255,.12);
-          backdrop-filter: blur(12px);
-        }
-
-        .camera-capture-row {
+        .capture-row {
+          width: 100%;
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 40px;
+          gap: 18px;
         }
 
-        .camera-side-button {
-          width: 48px;
-          height: 48px;
-          display: grid;
-          place-items: center;
-          border: 1px solid rgba(255,255,255,.25);
-          border-radius: 50%;
+        .shortcut {
+          width: 74px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 5px;
+          border: 0;
+          background: transparent;
           color: white;
-          background: rgba(255,255,255,.13);
-          cursor: pointer;
+          font-size: 11px;
         }
 
-        .camera-shutter {
-          width: 76px;
-          height: 76px;
+        .shortcut-icon {
+          height: 42px;
           display: grid;
           place-items: center;
-          border: 4px solid white;
-          border-radius: 50%;
-          background: rgba(255,255,255,.2);
-          box-shadow: 0 0 0 5px rgba(255,255,255,.15);
-          cursor: pointer;
         }
 
-        .camera-shutter-inner {
-          width: 57px;
-          height: 57px;
+        .ai-mark {
+          font-size: 27px;
+          font-weight: 800;
+          letter-spacing: -2px;
+        }
+
+        .ai-mark sup { font-size: 13px; }
+
+        .shutter {
+          width: 86px;
+          height: 86px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          border: 5px solid white;
+          border-radius: 50%;
+          background: transparent;
+          margin: 0 5px;
+        }
+
+        .shutter:after {
+          content: "";
+          width: 70px;
+          height: 70px;
           border-radius: 50%;
           background: white;
         }
 
-        .camera-bottom-nav {
+        .gallery-picks {
           display: flex;
-          justify-content: space-around;
           align-items: center;
-          margin-top: 28px;
-          padding-top: 17px;
-          border-top: 1px solid rgba(255,255,255,.13);
+          gap: 8px;
         }
 
-        .camera-nav-item {
+        .gallery-pick {
+          width: 72px;
+          height: 72px;
+          overflow: hidden;
+          border: 2px solid rgba(255,255,255,.55);
+          border-radius: 50%;
+          background: #242424;
+          color: white;
+          display: grid;
+          place-items: center;
+          font-size: 10px;
+        }
+
+        .gallery-pick img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .bottom-nav {
+          height: 75px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: space-around;
+          padding: 4px 10px max(5px,env(safe-area-inset-bottom));
+          background: #050505;
+          border-top: 1px solid #171717;
+        }
+
+        .nav-item {
+          min-width: 49px;
+          position: relative;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 6px;
-          color: rgba(255,255,255,.65);
-          font-size: 10px;
-          background: transparent;
+          justify-content: center;
+          gap: 4px;
           border: 0;
+          background: transparent;
+          color: #ddd;
+          text-decoration: none;
+          font-size: 9px;
         }
 
-        .camera-nav-item.active {
+        .nav-item.active { color: white; }
+
+        .nav-dot {
+          position: absolute;
+          width: 9px;
+          height: 9px;
+          border-radius: 50%;
+          right: 2px;
+          top: 0;
+          background: #ff3159;
+        }
+
+        .notice {
+          position: absolute;
+          z-index: 12;
+          left: 50%;
+          bottom: 91px;
+          transform: translateX(-50%);
+          padding: 12px 17px;
+          border-radius: 30px;
+          background: #252525;
+          border: 1px solid #444;
           color: white;
-        }
-
-        .camera-nav-item.active svg {
-          color: #c6a2ff;
+          font-size: 12px;
+          white-space: nowrap;
         }
 
         .photo-preview {
@@ -477,8 +509,8 @@ export default function CameraPage() {
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-          background: #080711;
+          padding: max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));
+          background: #080808;
         }
 
         .photo-preview img {
@@ -488,14 +520,8 @@ export default function CameraPage() {
           margin: auto 0;
         }
 
-        .photo-preview-header,
-        .photo-preview-actions {
+        .preview-actions {
           display: flex;
-          align-items: center;
-          justify-content: space-between;
-        }
-
-        .photo-preview-actions {
           justify-content: center;
           gap: 14px;
         }
@@ -506,234 +532,187 @@ export default function CameraPage() {
           justify-content: center;
           gap: 8px;
           padding: 14px 22px;
-          border: 1px solid rgba(255,255,255,.2);
+          border: 1px solid #444;
           border-radius: 30px;
           color: white;
-          background: rgba(255,255,255,.1);
+          background: #222;
           font-weight: 700;
-          cursor: pointer;
         }
 
         .photo-action.primary {
+          background: white;
+          color: black;
           border: 0;
-          background: linear-gradient(100deg,#8b5cf6,#5265ff);
         }
 
-        .camera-loader {
-          position: absolute;
+        .loading-screen {
+          position: fixed;
           inset: 0;
           display: grid;
-          place-items: center;
+          place-content: center;
+          text-align: center;
+          background: black;
           color: white;
-          background: #080711;
-          z-index: 1;
         }
 
-        @media (min-width: 700px) {
-          .camera-header {
-            padding-left: 35px;
-            padding-right: 35px;
-          }
+        .loading-screen span { font-size: 42px; font-weight: 900; }
+        .loading-screen p { font-size: 12px; color: #888; }
 
-          .camera-controls {
+        @media(min-width:700px) {
+          .vibe-camera {
             max-width: 520px;
             left: 50%;
-            right: auto;
-            width: 100%;
             transform: translateX(-50%);
-            background: transparent;
+            border-left: 1px solid #222;
+            border-right: 1px solid #222;
           }
         }
       `}</style>
 
-      <video
-        ref={videoRef}
-        className={`camera-video ${facingMode === "user" ? "front" : ""}`}
-        autoPlay
-        playsInline
-        muted
-      />
+      <section className="camera-stage">
+        <video
+          ref={videoRef}
+          className={`camera-video ${facingMode === "user" ? "front" : ""}`}
+          autoPlay
+          playsInline
+          muted
+        />
 
-      <canvas ref={canvasRef} style={{ display: "none" }} />
+        <canvas ref={canvasRef} style={{ display: "none" }}/>
 
-      <div className="camera-shade" />
-
-      {!cameraReady && !cameraError && (
-        <div className="camera-loader">
-          <div style={{ textAlign: "center" }}>
-            <Loader2 className="animate-spin" size={32} />
-            <p style={{ fontSize: 13, color: "#aaa", marginTop: 12 }}>
-              Opening your camera...
-            </p>
+        {!cameraReady && !cameraError && (
+          <div className="camera-loading">
+            <div style={{ textAlign: "center" }}>
+              <Loader2 className="animate-spin" size={30}/>
+              <p style={{ color: "#aaa", fontSize: 12 }}>Opening camera...</p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <header className="camera-header">
-        <div className="camera-logo">
-          vibe<span>chat</span><i>.</i>
-        </div>
-
-        <div className="camera-header-actions">
-          <button
-            className="camera-icon-button"
-            onClick={toggleFlash}
-            aria-label="Toggle flash"
-            title="Flash"
-          >
-            <Zap
-              size={19}
-              fill={flashEnabled ? "#d5b5ff" : "none"}
-              color={flashEnabled ? "#d5b5ff" : "white"}
-            />
-          </button>
-
-          <button
-            className="camera-icon-button"
-            onClick={() => router.push("/profile-setup")}
-            aria-label="Profile"
-            title="Profile"
-          >
-            <Users size={19} />
-          </button>
-        </div>
-      </header>
-
-      {cameraReady && (
-        <div className="camera-status">
-          <span className="camera-status-dot" />
-          CAMERA READY
-        </div>
-      )}
-
-      {cameraError && (
-        <div className="camera-error">
-          <AlertCircle size={30} color="#c6a2ff" />
-          <h2>Camera unavailable</h2>
-          <p>{cameraError}</p>
-          <button onClick={() => setFacingMode((current) =>
-            current === "user" ? "environment" : "user"
-          )}>
-            Try another camera
-          </button>
-        </div>
-      )}
-
-      <section className="camera-controls">
-        <div className="camera-tools">
-          <button className="camera-tool" onClick={() => setCameraError(
-            "Filters are coming soon. We're building the VibeChat camera experience."
-          )}>
-            <span className="camera-tool-icon">
-              <Zap size={19} />
-            </span>
-            Filters
-          </button>
-
-          <button className="camera-tool" onClick={() => setCameraError(
-            "Your gallery integration is coming soon."
-          )}>
-            <span className="camera-tool-icon">
-              <ImageIcon size={19} />
-            </span>
-            Gallery
-          </button>
-        </div>
-
-        <div className="camera-capture-row">
-          <button
-            className="camera-side-button"
-            onClick={switchCamera}
-            aria-label="Switch camera"
-            title="Switch camera"
-          >
-            <RefreshCw size={21} />
-          </button>
-
-          <button
-            className="camera-shutter"
-            onClick={capturePhoto}
-            disabled={!cameraReady}
-            aria-label="Take photo"
-            title="Take photo"
-          >
-            <span className="camera-shutter-inner" />
-          </button>
-
-          <button
-            className="camera-side-button"
-            onClick={() => setCameraError(
-              "Video recording will be added in the next camera update."
-            )}
-            aria-label="Video recording"
-            title="Video"
-          >
-            <Camera size={21} />
-          </button>
-        </div>
-
-        <nav className="camera-bottom-nav">
-          <div className="camera-nav-item">
-            <Users size={21} />
-            Friends
+        <header className="camera-top">
+          <div className="top-left">
+            <button className="camera-icon profile-icon" onClick={() => router.push("/profile-setup")} aria-label="Profile">
+              <Users size={30}/>
+              <span className="red-dot"/>
+            </button>
+            <button className="camera-icon" onClick={() => showNotice("Search is coming soon.")} aria-label="Search">
+              <Search size={28}/>
+            </button>
           </div>
 
-          <div className="camera-nav-item">
-            <MessageCircle size={21} />
-            Chats
+          <div className="top-right">
+            <button className="camera-icon" onClick={() => showNotice("Notifications are coming soon.")} aria-label="Notifications">
+              <Bell size={27}/>
+            </button>
+            <button className="camera-icon" onClick={() => showNotice("Friend discovery is coming soon.")} aria-label="Add friends">
+              <UserPlus size={29}/>
+              <span className="badge-count">9</span>
+            </button>
+            <button className="camera-icon" onClick={switchCamera} aria-label="Switch camera">
+              <RefreshCw size={25}/>
+            </button>
           </div>
+        </header>
 
-          <div className="camera-nav-item active">
-            <Camera size={23} />
-            Camera
-          </div>
+        <aside className="side-tools">
+          <button className={`side-tool ${flashEnabled ? "active" : ""}`} onClick={toggleFlash} aria-label="Flash">
+            <Zap size={26}/>
+          </button>
+          <button className="side-tool" onClick={() => showNotice("Music selection is coming soon.")} aria-label="Music">
+            <Music2 size={27}/>
+          </button>
+          <button className="side-tool" onClick={() => showNotice("Camera effects are coming soon.")} aria-label="Camera effects">
+            <SlidersHorizontal size={26}/>
+          </button>
+          <button className="side-tool" onClick={() => showNotice("More camera tools are coming soon.")} aria-label="More tools">
+            <ChevronDown size={29}/>
+          </button>
+        </aside>
 
-          <div className="camera-nav-item">
-            <ImageIcon size={21} />
-            Stories
+        {cameraError && (
+          <div className="camera-error">
+            <AlertCircle size={30}/>
+            <h2>Camera unavailable</h2>
+            <p>{cameraError}</p>
+            <button onClick={() => {
+              setCameraError("");
+              setFacingMode(current => current === "user" ? "environment" : "user");
+            }}>
+              Try again
+            </button>
           </div>
+        )}
 
-          <div className="camera-nav-item">
-            <Compass size={21} />
-            Discover
+        <div className="capture-area">
+          <div className="capture-row">
+            <button className="shortcut" onClick={() => showNotice("Vibe AI camera tools are coming soon.")}>
+              <span className="shortcut-icon ai-mark">Ai<sup>✦</sup></span>
+              AI
+            </button>
+
+            <button className="shortcut" onClick={() => showNotice("Your saved memories will appear here.")}>
+              <span className="shortcut-icon"><ImageIcon size={34}/></span>
+              Memories
+            </button>
+
+            <button className="shutter" onClick={capturePhoto} disabled={!cameraReady} aria-label="Take photo"/>
+
+            <button className="gallery-pick" onClick={() => showNotice("Gallery access is coming soon.")} aria-label="Gallery">
+              <Sparkles size={22}/>
+            </button>
+
+            <button className="gallery-pick" onClick={() => showNotice("Gallery access is coming soon.")} aria-label="Gallery">
+              <ImageIcon size={22}/>
+            </button>
           </div>
-        </nav>
+        </div>
       </section>
+
+      <nav className="bottom-nav" aria-label="Main navigation">
+        <button className="nav-item" onClick={() => showNotice("Vibe Map is coming soon.")}>
+          <MapPin size={25}/>
+        </button>
+
+        <Link className="nav-item" href="/chat">
+          <MessageCircle size={27}/>
+        </Link>
+
+        <button className="nav-item active" aria-label="Camera">
+          <Camera size={29}/>
+        </button>
+
+        <button className="nav-item" onClick={() => showNotice("Friends is coming soon.")}>
+          <Users size={27}/>
+          <span className="nav-dot"/>
+        </button>
+
+        <button className="nav-item" onClick={() => showNotice("Discover is coming soon.")}>
+          <Play size={27}/>
+          <span className="nav-dot"/>
+        </button>
+      </nav>
+
+      {notice && <div className="notice" role="status">{notice}</div>}
 
       {capturedPhoto && (
         <div className="photo-preview">
-          <div className="photo-preview-header">
-            <div className="camera-logo">
-              vibe<span>chat</span><i>.</i>
-            </div>
-
-            <button
-              className="camera-icon-button"
-              onClick={closePhoto}
-              aria-label="Close photo"
-            >
-              <X size={20} />
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <button className="camera-icon" onClick={() => setCapturedPhoto("")} aria-label="Close preview">
+              <X size={23}/>
             </button>
           </div>
 
-          <img src={capturedPhoto} alt="Your captured VibeChat photo" />
+          <img src={capturedPhoto} alt="Captured VibeChat photo"/>
 
-          <div className="photo-preview-actions">
-            <button className="photo-action" onClick={closePhoto}>
-              Retake
-            </button>
-
-            <button
-              className="photo-action primary"
-              onClick={downloadPhoto}
-            >
-              <Download size={18} />
-              Save photo
+          <div className="preview-actions">
+            <button className="photo-action" onClick={() => setCapturedPhoto("")}>Retake</button>
+            <button className="photo-action primary" onClick={downloadPhoto}>
+              <Download size={18}/> Save photo
             </button>
           </div>
         </div>
       )}
     </main>
   );
-  }
-            
+      }
+        
