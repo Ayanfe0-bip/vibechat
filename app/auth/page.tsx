@@ -43,18 +43,39 @@ export default function AuthPage() {
 
         setNoticeType("success");
         setNotice(
-          "Your account registration has been submitted. Check your email and click the confirmation link to verify your address before signing in."
+          "Your registration has been submitted. Check your email and click the confirmation link to verify your address."
         );
         setPassword("");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password
         });
 
         if (error) throw error;
 
-        window.location.assign("/");
+        const user = data.user;
+
+        if (!user) {
+          throw new Error("We could not retrieve your account. Please try again.");
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("profile_completed")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profileError) {
+          throw new Error("We could not load your profile. Please try again.");
+        }
+
+        if (profile?.profile_completed) {
+          window.location.assign("/camera");
+        } else {
+          window.location.assign("/profile-setup");
+        }
+
         return;
       }
     } catch (error) {
