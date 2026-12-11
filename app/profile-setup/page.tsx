@@ -877,4 +877,531 @@ export default function ProfileSetupPage() {
           color: white;
         }
         
-   
+        
+        }
+
+        .avatar-spark {
+          position: absolute;
+          top: -7px;
+          right: -12px;
+          color: #c7a6ff;
+        }
+
+        .avatar-file-input {
+          display: none;
+        }
+
+        .avatar-upload-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .avatar-upload-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: #c5a9ff;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 7px 12px;
+          border: 1px solid rgba(165,126,255,.28);
+          border-radius: 20px;
+          background: rgba(142,94,255,.09);
+        }
+
+        .avatar-upload-label:hover {
+          background: rgba(142,94,255,.18);
+        }
+
+        .avatar-remove {
+          width: 28px;
+          height: 28px;
+          display: grid;
+          place-items: center;
+          border: 1px solid rgba(255,100,120,.25);
+          border-radius: 50%;
+          color: #ff8296;
+          background: rgba(255,80,100,.08);
+          cursor: pointer;
+        }
+
+        .avatar-hint {
+          margin-top: 7px;
+          color: #77718e;
+          font-size: 9px;
+        }
+
+        .vibe-profile-eyebrow {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 7px;
+          color: #b99aff;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .vibe-profile-content h1 {
+          margin: 11px 0 9px;
+          text-align: center;
+          color: #fff;
+          font: 700 clamp(34px,7vw,43px)/1.1 'Space Grotesk',sans-serif;
+          letter-spacing: -2px;
+        }
+
+        .vibe-profile-content h1 span {
+          background: linear-gradient(100deg,#c4a1ff,#8c83ff,#68b8ff);
+          background-clip: text;
+          -webkit-background-clip: text;
+          color: transparent;
+        }
+
+        .vibe-profile-description {
+          max-width: 365px;
+          margin: 0 auto 25px;
+          text-align: center;
+          color: #aaa5bd;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .vibe-profile-section-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 11px;
+          margin-bottom: 17px;
+          border-bottom: 1px solid rgba(255,255,255,.09);
+          color: #d3cce5;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+        }
+
+        .required-note {
+          color: #77718e;
+          font-size: 9px;
+          font-weight: 500;
+          letter-spacing: 0;
+        }
+
+        .vibe-profile-form {
+          display: flex;
+          flex-direction: column;
+          gap: 17px;
+        }
+
+        .vibe-profile-name-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+
+        .vibe-profile-field {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .vibe-profile-field label {
+          color: #ded9ec;
+          font-size: 11px;
+          font-weight: 700;
+        }
+
+        .vibe-profile-field label b {
+          color: #bd91ff;
+        }
+
+        .vibe-profile-field input,
+        .vibe-profile-select-wrap {
+          width: 100%;
+          min-width: 0;
+          height: 47px;
+          border: 1px solid rgba(255,255,255,.11);
+          border-radius: 12px;
+          outline: none;
+          background: rgba(255,255,255,.045);
+          color: #fff;
+          font: 12px 'DM Sans',Arial,sans-serif;
+          transition: border-color .2s, background .2s, box-shadow .2s;
+        }
+
+        .vibe-profile-field input {
+          padding: 0 14px;
+        }
+
+        .vibe-profile-field input::placeholder {
+          color: #69647d;
+        }
+
+        .vibe-profile-field input:focus,
+        .vibe-profile-select-wrap:focus-within {
+          border-color: #9970f4;
+          background: rgba(151,105,255,.07);
+          box-shadow: 0 0 0 3px rgba(151,105,255,.1);
+        }
+
+        .vibe-profile-input-wrap {
+          height: 47px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 0 12px;
+          border: 1px solid rgba(255,255,255,.11);
+          border-radius: 12px;
+          background: rgba(255,255,255,.045);
+          transition: border-color .2s, box-shadow .2s;
+        }
+
+        .vibe-profile-input-wrap:focus-within {
+          border-color: #9970f4;
+          box-shadow: 0 0 0 3px rgba(151,105,255,.1);
+        }
+
+        .vibe-profile-input-wrap input {
+          flex: 1;
+          width: 100%;
+          min-width: 0;
+          height: 43px;
+          padding: 0;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: white;
+          font: 12px 'DM Sans',Arial,sans-serif;
+        }
+
+        .vibe-profile-prefix {
+          color: #b99aff;
+          font-size: 14px;
+          font-weight: 800;
+        }
+
+        .input-status-icon {
+          flex-shrink: 0;
+          color: #72dda9;
+        }
+
+        .username-taken .input-status-icon,
+        .username-invalid .input-status-icon {
+          color: #ff8296;
+        }
+
+        .username-error .input-status-icon {
+          color: #f2c36e;
+        }
+
+        .idle-icon {
+          color: #77718e;
+        }
+
+        .spinning {
+          animation: spin 1s linear infinite;
+          color: #b99aff;
+        }
+
+        .username-message {
+          min-height: 13px;
+          color: #858099;
+          font-size: 10px;
+        }
+
+        .username-message-available {
+          color: #72dda9;
+        }
+
+        .username-message-taken,
+        .username-message-invalid {
+          color: #ff8296;
+        }
+
+        .username-message-error {
+          color: #f2c36e;
+        }
+
+        .username-message-checking {
+          color: #b99aff;
+        }
+
+        .vibe-profile-select-wrap {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 0 13px;
+          color: #b99aff;
+        }
+
+        .vibe-profile-select-wrap select {
+          flex: 1;
+          width: 100%;
+          height: 100%;
+          border: 0;
+          outline: 0;
+          appearance: none;
+          background: transparent;
+          color: #fff;
+          font: 12px 'DM Sans',Arial,sans-serif;
+        }
+
+        .vibe-profile-select-wrap select:invalid,
+        .vibe-profile-select-wrap select option {
+          background: #17142b;
+          color: white;
+        }
+
+        .select-chevron {
+          color: #9a91b1;
+          pointer-events: none;
+        }
+
+        .optional-label {
+          margin-left: 5px;
+          color: #9384b6;
+          font-size: 8px;
+          letter-spacing: 1px;
+        }
+
+        .vibe-profile-field small {
+          color: #77718e;
+          font-size: 10px;
+          line-height: 1.5;
+        }
+
+        .vibe-profile-notice {
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          padding: 12px;
+          border-radius: 10px;
+          font-size: 11px;
+          line-height: 1.5;
+        }
+
+        .vibe-profile-notice[data-type="error"] {
+          border: 1px solid rgba(255,105,125,.2);
+          background: rgba(255,80,100,.08);
+          color: #ff9baa;
+        }
+
+        .vibe-profile-notice[data-type="success"] {
+          border: 1px solid rgba(90,220,160,.2);
+          background: rgba(70,210,145,.08);
+          color: #8ce5b7;
+        }
+
+        .vibe-profile-notice svg {
+          flex-shrink: 0;
+          margin-top: 1px;
+        }
+
+        .vibe-profile-submit {
+          width: 100%;
+          height: 51px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          margin-top: 3px;
+          border: 0;
+          border-radius: 13px;
+          background: linear-gradient(105deg,#9255f4,#6268f4 55%,#438be9);
+          box-shadow: 0 9px 27px rgba(111,83,238,.25);
+          color: white;
+          font: 700 12px 'DM Sans',Arial,sans-serif;
+          cursor: pointer;
+          transition: transform .2s, box-shadow .2s, opacity .2s;
+        }
+
+        .vibe-profile-submit:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 32px rgba(111,83,238,.36);
+        }
+
+        .vibe-profile-submit:disabled {
+          opacity: .65;
+          cursor: not-allowed;
+        }
+
+        .vibe-profile-spinner {
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        .vibe-profile-security {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-top: 22px;
+          padding: 13px;
+          border: 1px solid rgba(255,255,255,.07);
+          border-radius: 12px;
+          background: rgba(255,255,255,.025);
+        }
+
+        .security-icon {
+          width: 30px;
+          height: 30px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          border-radius: 9px;
+          background: rgba(117,91,255,.13);
+          color: #b99aff;
+        }
+
+        .vibe-profile-security strong {
+          color: #ddd7ed;
+          font-size: 10px;
+        }
+
+        .vibe-profile-security p {
+          margin: 3px 0 0;
+          color: #817b96;
+          font-size: 9px;
+          line-height: 1.5;
+        }
+
+        .security-check {
+          margin-left: auto;
+          flex-shrink: 0;
+          color: #8c7ab9;
+        }
+
+        .vibe-profile-bottom-note {
+          display: flex;
+          justify-content: center;
+          gap: 19px;
+          margin-top: 20px;
+          color: #77718e;
+          font-size: 8px;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .vibe-profile-bottom-note span:nth-child(2) {
+          color: #a58ad9;
+        }
+
+        .vibe-profile-footer {
+          width: 100%;
+          max-width: 1150px;
+          margin: auto auto 0;
+          padding-top: 18px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          color: #69647d;
+          font-size: 9px;
+        }
+
+        .footer-credit strong {
+          color: #a49ab9;
+          font-weight: 700;
+        }
+
+        .footer-protected {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          letter-spacing: 1px;
+        }
+
+        .vibe-profile-loading {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 16px;
+          color: #aaa6bd;
+          font-size: 13px;
+        }
+
+        .vibe-profile-logo {
+          width: 58px;
+          height: 58px;
+          display: grid;
+          place-items: center;
+          border-radius: 18px;
+          background: linear-gradient(135deg,#9459ff,#3979ed);
+          color: white;
+        }
+
+        @media (max-width: 560px) {
+          .vibe-profile-shell {
+            padding: 17px 13px 15px;
+          }
+
+          .vibe-profile-main {
+            margin: 25px auto 22px;
+          }
+
+          .vibe-profile-content {
+            padding: 25px 19px 21px;
+          }
+
+          .vibe-profile-progress {
+            gap: 5px;
+          }
+
+          .progress-label {
+            font-size: 8px;
+            letter-spacing: 1px;
+          }
+
+          .progress-line {
+            width: 10px;
+          }
+
+          .vibe-profile-brand {
+            font-size: 20px;
+          }
+
+          .vibe-profile-brand-icon {
+            width: 35px;
+            height: 35px;
+          }
+
+          .vibe-profile-footer {
+            flex-wrap: wrap;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.6;
+          }
+
+          .footer-protected {
+            display: none;
+          }
+        }
+
+        @media (max-width: 370px) {
+          .vibe-profile-name-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .progress-dot,
+          .progress-line {
+            display: none;
+          }
+
+          .vibe-profile-progress {
+            margin-left: auto;
+          }
+
+          .vibe-profile-content {
+            padding-left: 15px;
+            padding-right: 15px;
+          }
+        }
+      `}</style>
+    </main>
+  );
+}
+
