@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import {
   ArrowRight, Camera, MessageCircle, Sparkles, ShieldCheck,
   Users, Play, Menu, X, Zap, Heart, Clock3, WandSparkles,
@@ -66,7 +67,45 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [routeChecked, setRouteChecked] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+
+    async function checkExistingSession() {
+      const supabase = createClient();
+
+      const {
+        data: { session }
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        if (active) setRouteChecked(true);
+        return;
+      }
+
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("profile_completed")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (error || !profile?.profile_completed) {
+        window.location.replace("/profile-setup");
+        return;
+      }
+
+      window.location.replace("/camera");
+    }
+
+    checkExistingSession();
+
+    return () => {
+      active = false;
+    };
+  }, []);
   function closeMenu() {
     setMenuOpen(false);
   }
