@@ -14,7 +14,11 @@ import {
   UserRound,
   Sparkles,
   AtSign,
-  LockKeyhole
+  LockKeyhole,
+  ImagePlus,
+  X,
+  Check,
+  AlertCircle
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -29,6 +33,14 @@ const countries = [
   "Other"
 ];
 
+type UsernameStatus =
+  | "idle"
+  | "invalid"
+  | "checking"
+  | "available"
+  | "taken"
+  | "error";
+
 export default function ProfileSetupPage() {
   const router = useRouter();
 
@@ -37,10 +49,18 @@ export default function ProfileSetupPage() {
   const [username, setUsername] = useState("");
   const [country, setCountry] = useState("");
   const [phone, setPhone] = useState("");
+
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+
+  const [usernameStatus, setUsernameStatus] =
+    useState<UsernameStatus>("idle");
+
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [notice, setNotice] = useState("");
-  const [noticeType, setNoticeType] = useState<"error" | "success">("error");
+  const [noticeType, setNoticeType] =
+    useState<"error" | "success">("error");
 
   useEffect(() => {
     async function checkAccount() {
@@ -73,6 +93,115 @@ export default function ProfileSetupPage() {
     checkAccount();
   }, [router]);
 
+  // Check username availability while the user types.
+  useEffect(() => {
+    const cleanUsername = username.trim().toLowerCase();
+
+    if (!cleanUsername) {
+      setUsernameStatus("idle");
+      return;
+    }
+
+    if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
+      setUsernameStatus("invalid");
+      return;
+    }
+
+    let cancelled = false;
+
+    setUsernameStatus("checking");
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const supabase = createClient();
+
+        const { data, error } = await supabase.rpc(
+          "is_username_available",
+          { p_username: cleanUsername }
+        );
+
+        if (cancelled) return;
+
+        if (error) {
+          setUsernameStatus("error");
+          return;
+        }
+
+        setUsernameStatus(data === true ? "available" : "taken");
+      } catch {
+        if (!cancelled) {
+          setUsernameStatus("error");
+        }
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [username]);
+
+  // Create and clean up the selected profile-photo preview.
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(avatarFile);
+    setAvatarPreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [avatarFile]);
+
+  function handleAvatarChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setNotice("");
+
+    if (!file.type.startsWith("image/")) {
+      setNoticeType("error");
+      setNotice("Please choose a valid image file.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setNoticeType("error");
+      setNotice("Your profile picture must be 5MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatarFile(file);
+  }
+
+  function removeAvatar() {
+    setAvatarFile(null);
+    setAvatarPreview("");
+  }
+
+  function getUsernameMessage() {
+    switch (usernameStatus) {
+      case "invalid":
+        return "Use 3–20 letters, numbers or underscores.";
+      case "checking":
+        return "Checking username availability...";
+      case "available":
+        return "This username is available!";
+      case "taken":
+        return "This username is already taken.";
+      case "error":
+        return "Could not check username. Try again.";
+      default:
+        return "Your unique VibeChat identity.";
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
@@ -81,15 +210,23 @@ export default function ProfileSetupPage() {
 
     if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
       setNoticeType("error");
-      setNotice(
-        "Your username must be 3–20 characters and contain only letters, numbers or underscores."
-      );
+      setNotice("Your username must be 3–20 characters and contain only letters, numbers or underscores.");
       return;
     }
 
     if (!firstName.trim() || !lastName.trim() || !country) {
       setNoticeType("error");
       setNotice("Please complete all required fields.");
+      return;
+    }
+
+    if (usernameStatus !== "available") {
+      setNoticeType("error");
+      setNotice(
+        usernameStatus === "taken"
+          ? "That username is already taken. Please choose another."
+          : "Please wait until your username availability has been confirmed."
+      );
       return;
     }
 
@@ -107,27 +244,91 @@ export default function ProfileSetupPage() {
         throw new Error("Your session has expired. Please sign in again.");
       }
 
-      const { error } = await supabase
-        .from("profiles")
-        .insert({
-          id: user.id,
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
-          username: cleanUsername,
-          country,
-          phone_number: phone.trim() || null,
-          profile_completed: true,
-          updated_at: new Date().toISOString()
+      // Verify availability again before saving.
+      const { data: available, error: usernameError } =
+        await supabase.rpc("is_username_available", {
+          p_username: cleanUsername
         });
 
-      if (error) {
-        if (error.code === "23505") {
+      if (usernameError) {
+        throw new Error("We could not verify your username. Please try again.");
+      }
+
+      if (available !== true) {
+        setUsernameStatus("taken");
+        throw new Error("That username is no longer available. Please choose another.");
+      }
+
+      let avatarUrl: string | undefined;
+
+      // Upload the profile picture when one has been selected.
+      if (avatarFile) {
+        const extension =
+          avatarFile.name.split(".").pop()?.toLowerCase() || "jpg";
+
+        const safeExtension = /^[a-z0-9]+$/.test(extension)
+          ? extension
+          : "jpg";
+
+        const filePath =
+          `${user.id}/${Date.now()}.${safeExtension}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("avatars")
+          .upload(filePath, avatarFile, {
+            cacheControl: "3600",
+            upsert: true,
+            contentType: avatarFile.type
+          });
+
+        if (uploadError) {
           throw new Error(
-            "That username is already taken. Please choose another one."
+            "Your profile picture could not be uploaded. Please try another image."
           );
         }
 
-        throw error;
+        const { data: publicUrlData } = supabase.storage
+          .from("avatars")
+          .getPublicUrl(filePath);
+
+        avatarUrl = publicUrlData.publicUrl;
+      }
+
+      const profileData: {
+        id: string;
+        first_name: string;
+        last_name: string;
+        username: string;
+        country: string;
+        phone_number: string | null;
+        profile_completed: boolean;
+        updated_at: string;
+        avatar_url?: string;
+      } = {
+        id: user.id,
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        username: cleanUsername,
+        country,
+        phone_number: phone.trim() || null,
+        profile_completed: true,
+        updated_at: new Date().toISOString()
+      };
+
+      if (avatarUrl) {
+        profileData.avatar_url = avatarUrl;
+      }
+
+      const { error: saveError } = await supabase
+        .from("profiles")
+        .upsert(profileData, { onConflict: "id" });
+
+      if (saveError) {
+        if (saveError.code === "23505") {
+          throw new Error("That username has just been taken. Please choose another.");
+        }
+
+        throw saveError;
       }
 
       setNoticeType("success");
@@ -167,7 +368,7 @@ export default function ProfileSetupPage() {
             overflow: hidden;
             background: #080713;
             color: white;
-            font-family: 'DM Sans', Arial, sans-serif;
+            font-family: Arial, sans-serif;
           }
           .vibe-profile-glow {
             position: absolute;
@@ -238,16 +439,57 @@ export default function ProfileSetupPage() {
           <div className="vibe-profile-card-glow" />
 
           <div className="vibe-profile-content">
-            <div className="vibe-profile-avatar">
-              <div className="avatar-ring">
-                <UserRound size={37} strokeWidth={1.4} />
+            <div className="avatar-upload-area">
+              <label
+                htmlFor="avatar-upload"
+                className="vibe-profile-avatar"
+                aria-label="Choose profile picture"
+              >
+                <div
+                  className={`avatar-ring ${avatarPreview ? "has-photo" : ""}`}
+                  style={
+                    avatarPreview
+                      ? { backgroundImage: `url("${avatarPreview}")` }
+                      : undefined
+                  }
+                >
+                  {!avatarPreview && (
+                    <UserRound size={37} strokeWidth={1.4} />
+                  )}
+                </div>
+                <span className="avatar-camera">
+                  <Camera size={14} />
+                </span>
+                <span className="avatar-spark">
+                  <Sparkles size={15} />
+                </span>
+              </label>
+
+              <input
+                id="avatar-upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                onChange={handleAvatarChange}
+                className="avatar-file-input"
+              />
+
+              <div className="avatar-upload-actions">
+                <label htmlFor="avatar-upload" className="avatar-upload-label">
+                  <ImagePlus size={14} />
+                  {avatarPreview ? "Change photo" : "Add profile photo"}
+                </label>
+                {avatarPreview && (
+                  <button
+                    type="button"
+                    className="avatar-remove"
+                    onClick={removeAvatar}
+                    aria-label="Remove profile picture"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
               </div>
-              <span className="avatar-camera">
-                <Camera size={14} />
-              </span>
-              <span className="avatar-spark">
-                <Sparkles size={15} />
-              </span>
+              <span className="avatar-hint">Optional · JPG, PNG or WebP · Max 5MB</span>
             </div>
 
             <div className="vibe-profile-eyebrow">
@@ -300,7 +542,7 @@ export default function ProfileSetupPage() {
 
               <div className="vibe-profile-field">
                 <label htmlFor="username">Username <b>*</b></label>
-                <div className="vibe-profile-input-wrap">
+                <div className={`vibe-profile-input-wrap username-${usernameStatus}`}>
                   <span className="vibe-profile-prefix">@</span>
                   <input
                     id="username"
@@ -319,9 +561,25 @@ export default function ProfileSetupPage() {
                       )
                     }
                   />
-                  <AtSign className="input-end-icon" size={17} />
+                  {usernameStatus === "checking" && (
+                    <Loader2 className="input-status-icon spinning" size={17} />
+                  )}
+                  {usernameStatus === "available" && (
+                    <CheckCircle2 className="input-status-icon" size={18} />
+                  )}
+                  {usernameStatus === "taken" && (
+                    <X className="input-status-icon" size={18} />
+                  )}
+                  {usernameStatus === "invalid" && (
+                    <AlertCircle className="input-status-icon" size={18} />
+                  )}
+                  {usernameStatus === "idle" && (
+                    <AtSign className="input-status-icon idle-icon" size={17} />
+                  )}
                 </div>
-                <small>Your unique VibeChat identity. Letters, numbers and underscores.</small>
+                <small className={`username-message username-message-${usernameStatus}`}>
+                  {getUsernameMessage()}
+                </small>
               </div>
 
               <div className="vibe-profile-field">
@@ -360,8 +618,13 @@ export default function ProfileSetupPage() {
               </div>
 
               {notice && (
-                <div className="vibe-profile-notice" data-type={noticeType} role="status">
+                <div
+                  className="vibe-profile-notice"
+                  data-type={noticeType}
+                  role="status"
+                >
                   {noticeType === "success" && <CheckCircle2 size={17} />}
+                  {noticeType === "error" && <AlertCircle size={17} />}
                   {notice}
                 </div>
               )}
@@ -390,18 +653,13 @@ export default function ProfileSetupPage() {
                 <LockKeyhole size={15} />
               </span>
               <div>
-                <strong>Your information stays yours.</strong>
+                 <strong>Your information stays yours.</strong>
                 <p>
                   Your personal information is protected by VibeChat&apos;s
                   privacy controls.
                 </p>
               </div>
               <ShieldCheck className="security-check" size={19} />
-            </div>
-
-            <div className="vibe-profile-photo-note">
-              <Camera size={14} />
-              Your profile photo can be added after setup.
             </div>
           </div>
         </div>
@@ -446,7 +704,6 @@ export default function ProfileSetupPage() {
             linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
             linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
           background-size: 48px 48px;
-          mask-image: linear-gradient(to bottom,black,transparent 90%);
         }
 
         .vibe-profile-glow {
@@ -492,170 +749,4 @@ export default function ProfileSetupPage() {
 
         .brand-chat { color: #c5adff; font-weight: 500; }
         .vibe-profile-brand i { color: #9a70ff; font-style: normal; }
-
-        .vibe-profile-brand-icon {
-          width: 39px;
-          height: 39px;
-          display: grid;
-          place-items: center;
-          border-radius: 13px;
-          background: linear-gradient(140deg,#9659ff,#367be9);
-          box-shadow: 0 5px 22px rgba(126,76,255,.3);
-        }
-
-        .vibe-profile-progress {
-          display: flex;
-          align-items: center;
-          gap: 7px;
-        }
-
-        .progress-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #454057;
-        }
-
-        .progress-dot.active {
-          background: #b38cff;
-          box-shadow: 0 0 12px #9b6cff;
-        }
-
-        .progress-line { width: 17px; height: 1px; background: #49445c; }
-
-        .progress-label {
-          margin-left: 8px;
-          color: #9993ad;
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 1.5px;
-        }
-
-        .vibe-profile-main {
-          width: 100%;
-          max-width: 520px;
-          margin: 35px auto 25px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-        }
-
-        .vibe-profile-card {
-          position: relative;
-          width: 100%;
-          overflow: hidden;
-          border: 1px solid rgba(255,255,255,.12);
-          border-radius: 28px;
-          background: linear-gradient(145deg,rgba(26,22,49,.97),rgba(15,13,31,.97));
-          box-shadow: 0 30px 100px rgba(0,0,0,.48), 0 0 60px rgba(119,69,255,.07);
-          backdrop-filter: blur(22px);
-        }
-
-        .vibe-profile-card-glow {
-          position: absolute;
-          top: -180px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 360px;
-          height: 250px;
-          border-radius: 50%;
-          background: #8747ff;
-          filter: blur(100px);
-          opacity: .13;
-          pointer-events: none;
-        }
-
-        .vibe-profile-content {
-          position: relative;
-          padding: 30px clamp(20px,5vw,39px) 25px;
-        }
-
-        .vibe-profile-avatar {
-          position: relative;
-          width: 76px;
-          height: 76px;
-          margin: 0 auto 17px;
-        }
-
-        .avatar-ring {
-          width: 76px;
-          height: 76px;
-          display: grid;
-          place-items: center;
-          border-radius: 25px;
-          border: 1px solid rgba(194,157,255,.45);
-          background: linear-gradient(145deg,rgba(153,92,255,.25),rgba(55,115,244,.17));
-          color: #d8c7ff;
-          box-shadow: 0 0 35px rgba(144,83,255,.15), inset 0 0 25px rgba(160,117,255,.1);
-        }
-
-        .avatar-camera {
-          position: absolute;
-          right: -5px;
-          bottom: -4px;
-          width: 27px;
-          height: 27px;
-          display: grid;
-          place-items: center;
-          border: 3px solid #17142e;
-          border-radius: 50%;
-          background: linear-gradient(140deg,#a477ff,#4b82f1);
-          color: white;
-        }
-
-        .avatar-spark {
-          position: absolute;
-          top: -7px;
-          right: -12px;
-          color: #c7a6ff;
-        }
-
-        .vibe-profile-eyebrow {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 7px;
-          color: #b99aff;
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 2px;
-        }
-
-        .vibe-profile-content h1 {
-          margin: 11px 0 9px;
-          text-align: center;
-          color: #fff;
-          font: 700 clamp(34px,7vw,43px)/1.1 'Space Grotesk',sans-serif;
-          letter-spacing: -2px;
-        }
-
-        .vibe-profile-content h1 span {
-          background: linear-gradient(100deg,#c4a1ff,#8c83ff,#68b8ff);
-          background-clip: text;
-          -webkit-background-clip: text;
-          color: transparent;
-        }
-
-        .vibe-profile-description {
-          max-width: 365px;
-          margin: 0 auto 25px;
-          text-align: center;
-          color: #aaa5bd;
-          font-size: 12px;
-          line-height: 1.7;
-        }
-
-        .vibe-profile-section-heading {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding-bottom: 11px;
-          margin-bottom: 17px;
-          border-bottom: 1px solid rgba(255,255,255,.09);
-          color: #d3cce5;
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 1.5px;
-        }
-
-     
+   
