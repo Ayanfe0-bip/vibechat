@@ -11,43 +11,21 @@ import {
   Globe,
   Loader2,
   ShieldCheck,
-  UserRound
+  UserRound,
+  Sparkles,
+  AtSign,
+  LockKeyhole
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const countries = [
-  "Nigeria",
-  "Ghana",
-  "South Africa",
-  "Kenya",
-  "Uganda",
-  "Tanzania",
-  "United States",
-  "United Kingdom",
-  "Canada",
-  "Australia",
-  "Germany",
-  "France",
-  "Italy",
-  "Spain",
-  "Netherlands",
-  "Ireland",
-  "Sweden",
-  "Norway",
-  "Switzerland",
-  "India",
-  "Pakistan",
-  "Bangladesh",
-  "China",
-  "Japan",
-  "South Korea",
-  "United Arab Emirates",
-  "Saudi Arabia",
-  "Qatar",
-  "Brazil",
-  "Mexico",
-  "Argentina",
-  "New Zealand",
+  "Nigeria", "Ghana", "South Africa", "Kenya", "Uganda",
+  "Tanzania", "United States", "United Kingdom", "Canada",
+  "Australia", "Germany", "France", "Italy", "Spain",
+  "Netherlands", "Ireland", "Sweden", "Norway", "Switzerland",
+  "India", "Pakistan", "Bangladesh", "China", "Japan",
+  "South Korea", "United Arab Emirates", "Saudi Arabia",
+  "Qatar", "Brazil", "Mexico", "Argentina", "New Zealand",
   "Other"
 ];
 
@@ -109,6 +87,12 @@ export default function ProfileSetupPage() {
       return;
     }
 
+    if (!firstName.trim() || !lastName.trim() || !country) {
+      setNoticeType("error");
+      setNotice("Please complete all required fields.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -164,189 +148,514 @@ export default function ProfileSetupPage() {
 
   if (checking) {
     return (
-      <main className="profile-setup-shell">
-        <div className="profile-loading">
-          <Loader2 className="spin" size={30} />
+      <main className="vibe-profile-shell">
+        <div className="vibe-profile-glow glow-one" />
+        <div className="vibe-profile-glow glow-two" />
+        <div className="vibe-profile-loading">
+          <div className="vibe-profile-logo">
+            <Camera size={25} />
+          </div>
+          <Loader2 className="vibe-profile-spinner" size={25} />
           <p>Preparing your VibeChat experience...</p>
         </div>
+        <style jsx>{`
+          .vibe-profile-shell {
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            position: relative;
+            overflow: hidden;
+            background: #080713;
+            color: white;
+            font-family: 'DM Sans', Arial, sans-serif;
+          }
+          .vibe-profile-glow {
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: .2;
+          }
+          .glow-one { background: #8b42ff; top: -150px; left: -120px; }
+          .glow-two { background: #2778ff; bottom: -150px; right: -120px; }
+          .vibe-profile-loading {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            color: #aaa6bd;
+            font-size: 13px;
+          }
+          .vibe-profile-logo {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: linear-gradient(135deg,#9459ff,#3979ed);
+            color: white;
+          }
+          .vibe-profile-spinner {
+            color: #b794ff;
+            animation: spin 1s linear infinite;
+          }
+          @keyframes spin { to { transform: rotate(360deg); } }
+        `}</style>
       </main>
     );
   }
 
   return (
-    <main className="profile-setup-shell">
-      <div className="profile-glow profile-glow-one" />
-      <div className="profile-glow profile-glow-two" />
+    <main className="vibe-profile-shell">
+      <div className="vibe-profile-grid" />
+      <div className="vibe-profile-glow glow-one" />
+      <div className="vibe-profile-glow glow-two" />
+      <div className="vibe-profile-glow glow-three" />
 
-      <header className="profile-topbar">
-        <Link href="/" className="profile-brand">
-          <span className="profile-brand-icon">
-            <Camera size={20} />
+      <header className="vibe-profile-topbar">
+        <Link href="/" className="vibe-profile-brand">
+          <span className="vibe-profile-brand-icon">
+            <Camera size={21} />
           </span>
-          vibe<span>chat</span><i>.</i>
+          <span>vibe<span className="brand-chat">chat</span><i>.</i></span>
         </Link>
 
-        <span className="profile-step">PROFILE SETUP · 01</span>
+        <div className="vibe-profile-progress">
+          <span className="progress-dot active" />
+          <span className="progress-line" />
+          <span className="progress-dot" />
+          <span className="progress-line" />
+          <span className="progress-dot" />
+          <span className="progress-label">PROFILE SETUP</span>
+        </div>
       </header>
 
-      <section className="profile-setup-card">
-        <div className="profile-avatar-placeholder">
-          <UserRound size={34} />
-          <span><Camera size={13} /></span>
-        </div>
+      <section className="vibe-profile-main">
+        <div className="vibe-profile-card">
+          <div className="vibe-profile-card-glow" />
 
-        <div className="profile-eyebrow">
-          ONE LAST STEP
-        </div>
-
-        <h1>Make it yours.</h1>
-
-        <p className="profile-description">
-          Tell us a little about yourself. Your people should know
-          who they are connecting with.
-        </p>
-
-        <form onSubmit={handleSubmit} className="profile-form">
-          <div className="profile-name-grid">
-            <div className="profile-field">
-              <label htmlFor="first-name">First name</label>
-              <input
-                id="first-name"
-                type="text"
-                autoComplete="given-name"
-                placeholder="First name"
-                required
-                maxLength={50}
-                value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
-              />
+          <div className="vibe-profile-content">
+            <div className="vibe-profile-avatar">
+              <div className="avatar-ring">
+                <UserRound size={37} strokeWidth={1.4} />
+              </div>
+              <span className="avatar-camera">
+                <Camera size={14} />
+              </span>
+              <span className="avatar-spark">
+                <Sparkles size={15} />
+              </span>
             </div>
 
-            <div className="profile-field">
-              <label htmlFor="last-name">Last name</label>
-              <input
-                id="last-name"
-                type="text"
-                autoComplete="family-name"
-                placeholder="Last name"
-                required
-                maxLength={50}
-                value={lastName}
-                onChange={(event) => setLastName(event.target.value)}
-              />
+            <div className="vibe-profile-eyebrow">
+              <Sparkles size={13} />
+              YOUR VIBE STARTS HERE
             </div>
-          </div>
 
-          <div className="profile-field">
-            <label htmlFor="username">Username</label>
-            <div className="profile-input-with-prefix">
-              <span>@</span>
-              <input
-                id="username"
-                type="text"
-                autoComplete="username"
-                placeholder="yourusername"
-                required
-                minLength={3}
-                maxLength={20}
-                value={username}
-                onChange={(event) =>
-                  setUsername(
-                    event.target.value
-                      .toLowerCase()
-                      .replace(/[^a-z0-9_]/g, "")
-                  )
-                }
-              />
+            <h1>Make it <span>yours.</span></h1>
+
+            <p className="vibe-profile-description">
+              Tell us a little about yourself. Your people should know who
+              they are connecting with.
+            </p>
+
+            <div className="vibe-profile-section-heading">
+              <span>PERSONAL DETAILS</span>
+              <span className="required-note">* Required fields</span>
             </div>
-            <small>
-              Your unique VibeChat identity. Letters, numbers and underscores.
-            </small>
-          </div>
 
-          <div className="profile-field">
-            <label htmlFor="country">Country</label>
-            <div className="profile-select-wrap">
-              <Globe size={17} />
-              <select
-                id="country"
-                required
-                value={country}
-                onChange={(event) => setCountry(event.target.value)}
+            <form onSubmit={handleSubmit} className="vibe-profile-form">
+              <div className="vibe-profile-name-grid">
+                <div className="vibe-profile-field">
+                  <label htmlFor="first-name">First name <b>*</b></label>
+                  <input
+                    id="first-name"
+                    type="text"
+                    autoComplete="given-name"
+                    placeholder="e.g. Alex"
+                    required
+                    maxLength={50}
+                    value={firstName}
+                    onChange={(event) => setFirstName(event.target.value)}
+                  />
+                </div>
+
+                <div className="vibe-profile-field">
+                  <label htmlFor="last-name">Last name <b>*</b></label>
+                  <input
+                    id="last-name"
+                    type="text"
+                    autoComplete="family-name"
+                    placeholder="e.g. Morgan"
+                    required
+                    maxLength={50}
+                    value={lastName}
+                    onChange={(event) => setLastName(event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="vibe-profile-field">
+                <label htmlFor="username">Username <b>*</b></label>
+                <div className="vibe-profile-input-wrap">
+                  <span className="vibe-profile-prefix">@</span>
+                  <input
+                    id="username"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="yourusername"
+                    required
+                    minLength={3}
+                    maxLength={20}
+                    value={username}
+                    onChange={(event) =>
+                      setUsername(
+                        event.target.value
+                          .toLowerCase()
+                          .replace(/[^a-z0-9_]/g, "")
+                      )
+                    }
+                  />
+                  <AtSign className="input-end-icon" size={17} />
+                </div>
+                <small>Your unique VibeChat identity. Letters, numbers and underscores.</small>
+              </div>
+
+              <div className="vibe-profile-field">
+                <label htmlFor="country">Country <b>*</b></label>
+                <div className="vibe-profile-select-wrap">
+                  <Globe size={18} />
+                  <select
+                    id="country"
+                    required
+                    value={country}
+                    onChange={(event) => setCountry(event.target.value)}
+                  >
+                    <option value="">Choose your country</option>
+                    {countries.map((item) => (
+                      <option value={item} key={item}>{item}</option>
+                    ))}
+                  </select>
+                  <span className="select-chevron">⌄</span>
+                </div>
+              </div>
+
+              <div className="vibe-profile-field">
+                <label htmlFor="phone">
+                  Phone number <span className="optional-label">OPTIONAL</span>
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+234 800 000 0000"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  maxLength={25}
+                />
+                <small>You can add your number later if you prefer.</small>
+              </div>
+
+              {notice && (
+                <div className="vibe-profile-notice" data-type={noticeType} role="status">
+                  {noticeType === "success" && <CheckCircle2 size={17} />}
+                  {notice}
+                </div>
+              )}
+
+              <button
+                className="vibe-profile-submit"
+                type="submit"
+                disabled={loading}
               >
-                <option value="">Choose your country</option>
-                {countries.map((item) => (
-                  <option value={item} key={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+                {loading ? (
+                  <>
+                    <Loader2 className="vibe-profile-spinner" size={18} />
+                    Saving your profile...
+                  </>
+                ) : (
+                  <>
+                    Continue to VibeChat
+                    <ArrowRight size={19} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="vibe-profile-security">
+              <span className="security-icon">
+                <LockKeyhole size={15} />
+              </span>
+              <div>
+                <strong>Your information stays yours.</strong>
+                <p>
+                  Your personal information is protected by VibeChat&apos;s
+                  privacy controls.
+                </p>
+              </div>
+              <ShieldCheck className="security-check" size={19} />
+            </div>
+
+            <div className="vibe-profile-photo-note">
+              <Camera size={14} />
+              Your profile photo can be added after setup.
             </div>
           </div>
-
-          <div className="profile-field">
-            <label htmlFor="phone">
-              Phone number <span className="optional">(Optional)</span>
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+234 800 000 0000"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              maxLength={25}
-            />
-            <small>
-              You can add your number later if you prefer.
-            </small>
-          </div>
-
-          {notice && (
-            <div
-              className="profile-notice"
-              data-type={noticeType}
-              role="status"
-            >
-              {noticeType === "success" && <CheckCircle2 size={17} />}
-              {notice}
-            </div>
-          )}
-
-          <button
-            className="profile-submit"
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2 className="spin" size={18} />
-                Saving profile...
-              </>
-            ) : (
-              <>
-                Continue to VibeChat
-                <ArrowRight size={18} />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="profile-privacy">
-          <ShieldCheck size={17} />
-          <span>
-            Your personal information is protected by VibeChat&apos;s privacy controls.
-          </span>
         </div>
 
-        <p className="profile-footer-note">
-          Your profile photo can be added after setup.
-        </p>
+        <div className="vibe-profile-bottom-note">
+          <span>CAPTURE.</span>
+          <span>CONNECT.</span>
+          <span>RELIVE.</span>
+        </div>
       </section>
 
-      <footer className="profile-company">
-        Created by <strong>Ayanfe Innovation Labs Limited.</strong>
+      <footer className="vibe-profile-footer">
+        <span>© 2026 VibeChat</span>
+        <span className="footer-credit">
+          Created by <strong>Ayanfe Innovation Labs Limited.</strong>
+        </span>
+        <span className="footer-protected">
+          <ShieldCheck size={13} /> YOUR WORLD. YOUR VIBE.
+        </span>
       </footer>
-    </main>
-  );
-      }
+
+      <style jsx>{`
+        .vibe-profile-shell {
+          min-height: 100svh;
+          position: relative;
+          isolation: isolate;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          padding: 22px clamp(16px,5vw,65px) 18px;
+          background: #080713;
+          color: #fff;
+          font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        .vibe-profile-grid {
+          position: absolute;
+          inset: 0;
+          z-index: -3;
+          opacity: .17;
+          background-image:
+            linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+            linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+          background-size: 48px 48px;
+          mask-image: linear-gradient(to bottom,black,transparent 90%);
+        }
+
+        .vibe-profile-glow {
+          position: absolute;
+          z-index: -2;
+          width: 430px;
+          height: 430px;
+          border-radius: 50%;
+          filter: blur(105px);
+          opacity: .19;
+          pointer-events: none;
+        }
+
+        .glow-one { top: -220px; left: -140px; background: #813dff; }
+        .glow-two { right: -220px; bottom: -180px; background: #236dff; }
+        .glow-three {
+          top: 38%;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #7026d9;
+          opacity: .09;
+        }
+
+        .vibe-profile-topbar {
+          width: 100%;
+          max-width: 1150px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+        }
+
+        .vibe-profile-brand {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          color: white;
+          text-decoration: none;
+          font: 700 23px 'Space Grotesk', sans-serif;
+          letter-spacing: -1.2px;
+        }
+
+        .brand-chat { color: #c5adff; font-weight: 500; }
+        .vibe-profile-brand i { color: #9a70ff; font-style: normal; }
+
+        .vibe-profile-brand-icon {
+          width: 39px;
+          height: 39px;
+          display: grid;
+          place-items: center;
+          border-radius: 13px;
+          background: linear-gradient(140deg,#9659ff,#367be9);
+          box-shadow: 0 5px 22px rgba(126,76,255,.3);
+        }
+
+        .vibe-profile-progress {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+
+        .progress-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #454057;
+        }
+
+        .progress-dot.active {
+          background: #b38cff;
+          box-shadow: 0 0 12px #9b6cff;
+        }
+
+        .progress-line { width: 17px; height: 1px; background: #49445c; }
+
+        .progress-label {
+          margin-left: 8px;
+          color: #9993ad;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+        }
+
+        .vibe-profile-main {
+          width: 100%;
+          max-width: 520px;
+          margin: 35px auto 25px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .vibe-profile-card {
+          position: relative;
+          width: 100%;
+          overflow: hidden;
+          border: 1px solid rgba(255,255,255,.12);
+          border-radius: 28px;
+          background: linear-gradient(145deg,rgba(26,22,49,.97),rgba(15,13,31,.97));
+          box-shadow: 0 30px 100px rgba(0,0,0,.48), 0 0 60px rgba(119,69,255,.07);
+          backdrop-filter: blur(22px);
+        }
+
+        .vibe-profile-card-glow {
+          position: absolute;
+          top: -180px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 360px;
+          height: 250px;
+          border-radius: 50%;
+          background: #8747ff;
+          filter: blur(100px);
+          opacity: .13;
+          pointer-events: none;
+        }
+
+        .vibe-profile-content {
+          position: relative;
+          padding: 30px clamp(20px,5vw,39px) 25px;
+        }
+
+        .vibe-profile-avatar {
+          position: relative;
+          width: 76px;
+          height: 76px;
+          margin: 0 auto 17px;
+        }
+
+        .avatar-ring {
+          width: 76px;
+          height: 76px;
+          display: grid;
+          place-items: center;
+          border-radius: 25px;
+          border: 1px solid rgba(194,157,255,.45);
+          background: linear-gradient(145deg,rgba(153,92,255,.25),rgba(55,115,244,.17));
+          color: #d8c7ff;
+          box-shadow: 0 0 35px rgba(144,83,255,.15), inset 0 0 25px rgba(160,117,255,.1);
+        }
+
+        .avatar-camera {
+          position: absolute;
+          right: -5px;
+          bottom: -4px;
+          width: 27px;
+          height: 27px;
+          display: grid;
+          place-items: center;
+          border: 3px solid #17142e;
+          border-radius: 50%;
+          background: linear-gradient(140deg,#a477ff,#4b82f1);
+          color: white;
+        }
+
+        .avatar-spark {
+          position: absolute;
+          top: -7px;
+          right: -12px;
+          color: #c7a6ff;
+        }
+
+        .vibe-profile-eyebrow {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 7px;
+          color: #b99aff;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .vibe-profile-content h1 {
+          margin: 11px 0 9px;
+          text-align: center;
+          color: #fff;
+          font: 700 clamp(34px,7vw,43px)/1.1 'Space Grotesk',sans-serif;
+          letter-spacing: -2px;
+        }
+
+        .vibe-profile-content h1 span {
+          background: linear-gradient(100deg,#c4a1ff,#8c83ff,#68b8ff);
+          background-clip: text;
+          -webkit-background-clip: text;
+          color: transparent;
+        }
+
+        .vibe-profile-description {
+          max-width: 365px;
+          margin: 0 auto 25px;
+          text-align: center;
+          color: #aaa5bd;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .vibe-profile-section-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 11px;
+          margin-bottom: 17px;
+          border-bottom: 1px solid rgba(255,255,255,.09);
+          color: #d3cce5;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+        }
+
+     
