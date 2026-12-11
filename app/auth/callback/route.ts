@@ -30,11 +30,13 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(new URL("/", url.origin));
+      return NextResponse.redirect(
+        new URL("/profile-setup", url.origin)
+      );
     }
   }
 
   return NextResponse.redirect(
-    new URL("/auth?error=oauth", url.origin)
+    new URL("/auth?error=confirmation", url.origin)
   );
-                }
+}
